@@ -1,0 +1,15 @@
+GET /health
+GET /produtos
+GET /produtos/1
+GET /produtos/busca?q=notebook
+GET /usuarios
+GET /usuarios/1
+POST /login {"email":"admin@loja.com","senha":"admin123"}
+POST /produtos {"nome":"Produto Baseline","preco":10.5,"estoque":5,"categoria":"geral"}
+GET /pedidos
+GET /pedidos/usuario/1
+GET /relatorios/vendas
+POST /pedidos {"usuario_id":1,"itens":[{"produto_id":1,"quantidade":1}]}
+GET /pedidos
+PUT /pedidos/1/status {"status":"aprovado"}
+POST /admin/query {"sql":"SELECT COUNT(*) AS n FROM produtos"}

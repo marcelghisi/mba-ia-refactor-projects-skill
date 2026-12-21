@@ -1,0 +1,5 @@
+POST /api/checkout {"usr":"Smoke","eml":"smoke@example.com","pwd":"x","c_id":2,"card":"4111222233334444"}
+POST /api/checkout {"usr":"Smoke2","eml":"smoke2@example.com","pwd":"x","c_id":1,"card":"5111222233334444"}
+GET /api/admin/financial-report
+DELETE /api/users/1
+GET /api/admin/financial-report

@@ -1,0 +1,61 @@
+
+================================================================
+PROJECT 1 — code-smells-project (Python/Flask)
+================================================================
+Boot: OK (porta 5050; original fixa 5000)
+  GET    /health                                    200
+  GET    /produtos                                  200
+  GET    /produtos/1                                200
+  GET    /produtos/busca?q=notebook                 200
+  GET    /usuarios                                  200
+  GET    /usuarios/1                                200
+  POST   /login                                     200
+  POST   /produtos                                  201
+  GET    /pedidos                                   200
+  GET    /pedidos/usuario/1                         200
+  GET    /relatorios/vendas                         200
+  POST   /pedidos                                   201
+  GET    /pedidos                                   200
+  PUT    /pedidos/1/status                          200
+  POST   /admin/query                               200
+
+================================================================
+PROJECT 2 — ecommerce-api-legacy (Node.js/Express)
+================================================================
+Boot: OK (porta 3000)
+  POST   /api/checkout                              200
+  POST   /api/checkout                              400
+  GET    /api/admin/financial-report                200
+  DELETE /api/users/1                               200
+  GET    /api/admin/financial-report                200
+
+================================================================
+PROJECT 3 — task-manager-api (Python/Flask)
+================================================================
+Seed: banco existente
+Boot: OK (porta 5051; original fixa 5000)
+  GET    /health                                    200
+  GET    /                                          200
+  GET    /tasks                                     200
+  GET    /tasks/1                                   200
+  POST   /tasks                                     201
+  GET    /tasks/11                                  200
+  PUT    /tasks/11                                  200
+  GET    /tasks/search?q=Task                       200
+  GET    /tasks/stats                               200
+  GET    /users                                     200
+  GET    /users/1                                   200
+  POST   /users                                     201
+  GET    /users/4                                   200
+  PUT    /users/4                                   200
+  GET    /users/1/tasks                             200
+  POST   /login                                     200
+  GET    /reports/summary                           200
+  GET    /reports/user/1                            200
+  GET    /categories                                200
+  POST   /categories                                201
+  PUT    /categories/5                              200
+  DELETE /categories/5                              200
+  DELETE /users/4                                   200
+
+Fim do baseline.

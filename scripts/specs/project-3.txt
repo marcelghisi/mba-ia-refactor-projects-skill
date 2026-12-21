@@ -1,0 +1,23 @@
+GET /health
+GET /
+GET /tasks
+GET /tasks/1
+POST /tasks {"title":"Task de smoke","description":"teste","priority":2,"user_id":1,"category_id":1,"due_date":"2027-01-10","tags":["a","b"]}
+GET /tasks/11
+PUT /tasks/11 {"status":"in_progress","priority":1}
+GET /tasks/search?q=Task
+GET /tasks/stats
+GET /users
+GET /users/1
+POST /users {"name":"Smoke User","email":"smoke@example.com","password":"senha123","role":"user"}
+GET /users/4
+PUT /users/4 {"name":"Smoke User 2"}
+GET /users/1/tasks
+POST /login {"email":"smoke@example.com","password":"senha123"}
+GET /reports/summary
+GET /reports/user/1
+GET /categories
+POST /categories {"name":"Smoke","description":"cat","color":"#123456"}
+PUT /categories/5 {"name":"Smoke 2"}
+DELETE /categories/5
+DELETE /users/4
