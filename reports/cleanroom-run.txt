@@ -1,6 +1,8 @@
-Clean-room — clone limpo do fork, bootstrap do zero, verify-all
-Data: 2026-12-21T17:58:51Z
-Origem: git clone (sem .venv, sem node_modules, sem *.db)
+Clean-room — prova de auto-suficiência da entrega
+Data: 2026-12-21T18:14:36Z
+Origem: git clone https://github.com/marcelghisi/mba-ia-refactor-projects-skill.git
+Estado: sem .venv, sem node_modules, sem *.db, sem .env
+Passos: scripts/bootstrap.sh && scripts/verify-all.sh
 
 == G8: skill identica nos 3 projetos
 == G1: deteccao de stack
