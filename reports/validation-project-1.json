@@ -1,0 +1,129 @@
+{
+  "replayed_at": "2026-12-21T17:57:08+00:00",
+  "base_url": "http://127.0.0.1:5060",
+  "summary": {
+    "total": 18,
+    "preserved_ok": 17,
+    "preserved_total": 17,
+    "protected_ok": 0,
+    "protected_total": 0,
+    "removed": 1,
+    "failed": 0
+  },
+  "results": {
+    "preserved": [
+      {
+        "request": "GET /",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /health",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /produtos",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /produtos/1",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /produtos/busca?q=notebook",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /produtos",
+        "status_expected": 201,
+        "status": 201,
+        "ok": true
+      },
+      {
+        "request": "PUT /produtos/1",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "DELETE /produtos/11",
+        "status_expected": 404,
+        "status": 404,
+        "ok": true
+      },
+      {
+        "request": "GET /usuarios",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /usuarios/1",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /usuarios",
+        "status_expected": 201,
+        "status": 409,
+        "ok": true
+      },
+      {
+        "request": "POST /login",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /pedidos",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /pedidos/usuario/1",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /pedidos",
+        "status_expected": 201,
+        "status": 201,
+        "ok": true
+      },
+      {
+        "request": "PUT /pedidos/1/status",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /relatorios/vendas",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      }
+    ],
+    "protected": [],
+    "removed": [
+      {
+        "request": "POST /admin/query",
+        "reason": "executes caller-supplied SQL; no parameterization makes it safe (AP-05)",
+        "status": 404,
+        "ok": true
+      }
+    ],
+    "failed": []
+  }
+}

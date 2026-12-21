@@ -1,0 +1,140 @@
+{
+  "replayed_at": "2026-12-21T17:57:09+00:00",
+  "base_url": "http://127.0.0.1:5061",
+  "summary": {
+    "total": 20,
+    "preserved_ok": 20,
+    "preserved_total": 20,
+    "protected_ok": 0,
+    "protected_total": 0,
+    "removed": 0,
+    "failed": 0
+  },
+  "results": {
+    "preserved": [
+      {
+        "request": "GET /",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /health",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /tasks",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /tasks/1",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /tasks",
+        "status_expected": 201,
+        "status": 201,
+        "ok": true
+      },
+      {
+        "request": "PUT /tasks/11",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /tasks/search?q=Task",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /tasks/stats",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /users",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /users/1",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /users",
+        "status_expected": 201,
+        "status": 201,
+        "ok": true
+      },
+      {
+        "request": "PUT /users/4",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /users/1/tasks",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /login",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /reports/summary",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /reports/user/1",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "GET /categories",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /categories",
+        "status_expected": 201,
+        "status": 201,
+        "ok": true
+      },
+      {
+        "request": "PUT /categories/5",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "DELETE /categories/5",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      }
+    ],
+    "protected": [],
+    "removed": [],
+    "failed": []
+  }
+}

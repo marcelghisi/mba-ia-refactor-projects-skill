@@ -1,0 +1,45 @@
+{
+  "replayed_at": "2026-12-21T17:57:08+00:00",
+  "base_url": "http://127.0.0.1:3060",
+  "summary": {
+    "total": 4,
+    "preserved_ok": 2,
+    "preserved_total": 2,
+    "protected_ok": 2,
+    "protected_total": 2,
+    "removed": 0,
+    "failed": 0
+  },
+  "results": {
+    "preserved": [
+      {
+        "request": "POST /api/checkout",
+        "status_expected": 200,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "POST /api/checkout",
+        "status_expected": 400,
+        "status": 400,
+        "ok": true
+      }
+    ],
+    "protected": [
+      {
+        "request": "GET /api/admin/financial-report",
+        "status_without_token": 401,
+        "status": 200,
+        "ok": true
+      },
+      {
+        "request": "DELETE /api/users/2",
+        "status_without_token": 401,
+        "status": 200,
+        "ok": true
+      }
+    ],
+    "removed": [],
+    "failed": []
+  }
+}

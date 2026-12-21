@@ -229,7 +229,12 @@
         "password": "str",
         "role": "str"
       },
-      "classification": "preserved"
+      "classification": "preserved",
+      "accept_status": [
+        201,
+        409
+      ],
+      "note": "409 = email ja cadastrado; o replay reusa a mesma fixture"
     },
     {
       "method": "PUT",
@@ -426,5 +431,10 @@
       },
       "classification": "preserved"
     }
+  ],
+  "approved_changes": [
+    "password removido de GET /users/<id> e POST /login (AP-06)",
+    "POST /login passou a devolver expires_in e token assinado (AP-12)",
+    "GET /users/<id>/tasks passou a devolver o shape completo da task (AP-14)"
   ]
 }
