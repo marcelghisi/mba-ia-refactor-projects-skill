@@ -1,5 +1,5 @@
 {
-  "replayed_at": "2026-12-21T17:58:40+00:00",
+  "replayed_at": "2026-12-21T18:14:10+00:00",
   "base_url": "http://127.0.0.1:5060",
   "summary": {
     "total": 18,
@@ -56,8 +56,8 @@
       },
       {
         "request": "DELETE /produtos/11",
-        "status_expected": 404,
-        "status": 404,
+        "status_expected": 200,
+        "status": 200,
         "ok": true
       },
       {
@@ -75,7 +75,7 @@
       {
         "request": "POST /usuarios",
         "status_expected": 201,
-        "status": 409,
+        "status": 201,
         "ok": true
       },
       {

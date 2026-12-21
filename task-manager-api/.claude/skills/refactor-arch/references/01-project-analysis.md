@@ -145,6 +145,8 @@ PUT /pedidos/1/status {"status":"aprovado"}
 
 Rules:
 - Use real ids that exist after seeding. If you do not know them, create the resource first and use the id the API returns.
+- **Capture against a clean, freshly seeded database.** A baseline taken on a dirty database records the wrong statuses for stateful steps — a `DELETE` of an id that does not exist returns 404, and the same request on a clean database returns 200. That mismatch looks like a regression in Phase 3 when it is an error in Phase 1.
 - Never use an email or password from a seed you did not create — create your own fixture (`*@example.com`) so the spec is portable and carries no personal data.
 - Include at least one write per resource, so Phase 3 cannot "pass" by making writes silently fail.
 - Include the endpoints you suspect are vulnerabilities. You need their baseline before you can justify removing them.
+- Prefer requests that do not depend on a specific id. When the id is unavoidable (a seeded record), state it in the spec comment so the next reader knows the coupling.

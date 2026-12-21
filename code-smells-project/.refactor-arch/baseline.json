@@ -1,6 +1,6 @@
 {
-  "base_url": "http://127.0.0.1:5050",
-  "captured_at": "2026-12-21T17:46:56+00:00",
+  "base_url": "http://127.0.0.1:5091",
+  "captured_at": "2026-12-21T18:13:46+00:00",
   "request_count": 18,
   "requests": [
     {
@@ -144,10 +144,11 @@
       "method": "DELETE",
       "path": "/produtos/11",
       "body": null,
-      "status": 404,
+      "status": 200,
       "content_type": "application/json",
       "shape": {
-        "erro": "str"
+        "mensagem": "str",
+        "sucesso": "bool"
       },
       "classification": "preserved"
     },
@@ -208,7 +209,7 @@
         201,
         409
       ],
-      "note": "409 = email already registered; replay creates the same fixture twice"
+      "note": "409 = email ja cadastrado; o replay reusa a mesma fixture"
     },
     {
       "method": "POST",
@@ -235,23 +236,7 @@
       "status": 200,
       "content_type": "application/json",
       "shape": {
-        "dados": [
-          {
-            "criado_em": "str",
-            "id": "int",
-            "itens": [
-              {
-                "preco_unitario": "float",
-                "produto_id": "int",
-                "produto_nome": "str",
-                "quantidade": "int"
-              }
-            ],
-            "status": "str",
-            "total": "float",
-            "usuario_id": "int"
-          }
-        ],
+        "dados": [],
         "sucesso": "bool"
       },
       "classification": "preserved"
@@ -263,23 +248,7 @@
       "status": 200,
       "content_type": "application/json",
       "shape": {
-        "dados": [
-          {
-            "criado_em": "str",
-            "id": "int",
-            "itens": [
-              {
-                "preco_unitario": "float",
-                "produto_id": "int",
-                "produto_nome": "str",
-                "quantidade": "int"
-              }
-            ],
-            "status": "str",
-            "total": "float",
-            "usuario_id": "int"
-          }
-        ],
+        "dados": [],
         "sucesso": "bool"
       },
       "classification": "preserved"
@@ -355,5 +324,6 @@
     "GET /health no longer returns secret_key, db_path, debug (AP-06)",
     "GET /usuarios and GET /usuarios/<id> no longer return the password field (AP-06)",
     "POST /admin/query removed (AP-05)"
-  ]
+  ],
+  "captured_from": "commit 6d1ce62 (original code), fresh database"
 }

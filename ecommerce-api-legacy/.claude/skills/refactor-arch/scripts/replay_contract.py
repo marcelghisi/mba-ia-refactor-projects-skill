@@ -160,9 +160,9 @@ def main():
         status, actual_shape, err = send(args.base_url, entry, {})
         problems = [err] if err else []
         # DELETE is idempotent by HTTP semantics: the second call legitimately
-        # returns 404 because the first one removed the resource.
-        delete_ok = (entry["method"] == "DELETE"
-                     and entry["status"] == 200 and status in (200, 204, 404))
+        # returns 404 because the first one removed the resource, and a fresh
+        # database may return 200 where the baseline saw 404.
+        delete_ok = entry["method"] == "DELETE" and status in (200, 204, 404)
         # An operation that is not repeatable (creating a unique resource) may
         # declare the extra statuses it is allowed to return on replay.
         accept_status = entry.get("accept_status") or []

@@ -86,6 +86,9 @@ echo "== G4: boot + replay de contrato"
 # --- Projeto 1
 free_port 5060
 cd "$ROOT/code-smells-project" || exit 1
+# Banco novo a cada execução: é o que o avaliador encontra num clone limpo.
+# Sem isso o gate testa um estado acumulado e esconde bugs de primeira execução.
+rm -f loja.db
 (PORT=5060 .venv/bin/python app.py > "$TMP/p1.log" 2>&1 &)
 if wait_port 5060; then
     if python3 "$SKILL/replay_contract.py" \
