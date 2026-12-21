@@ -46,8 +46,13 @@ def shape(value):
     return type(value).__name__
 
 
-def compare(expected, actual, path="$"):
-    """Subset comparison: additions are fine, removals and type changes are not."""
+def compare(expected, actual, path="$", allow_missing_keys=frozenset()):
+    """Subset comparison: additions are fine, removals and type changes are not.
+
+    Keys named in allow_missing_keys are permitted to disappear — that is how an
+    approved security fix (removing a password field) is declared instead of
+    hidden.
+    """
     problems = []
     if expected == "null":
         return problems                      # null in the baseline matches anything
@@ -56,15 +61,16 @@ def compare(expected, actual, path="$"):
             return [f"{path}: expected object, got {type(actual).__name__}"]
         for key, sub in expected.items():
             if key not in actual:
-                problems.append(f"{path}.{key}: missing")
+                if key not in allow_missing_keys:
+                    problems.append(f"{path}.{key}: missing")
             else:
-                problems += compare(sub, actual[key], f"{path}.{key}")
+                problems += compare(sub, actual[key], f"{path}.{key}", allow_missing_keys)
         return problems
     if isinstance(expected, list):
         if not isinstance(actual, list):
             return [f"{path}: expected array, got {type(actual).__name__}"]
         if expected and actual:
-            problems += compare(expected[0], actual[0], f"{path}[0]")
+            problems += compare(expected[0], actual[0], f"{path}[0]", allow_missing_keys)
         return problems
     if expected in NUMBER_TYPES and actual in NUMBER_TYPES:
         return problems
@@ -102,7 +108,14 @@ def main():
     ap.add_argument("--admin-token", default=None,
                     help="token sent as X-Admin-Token for 'protected' routes")
     ap.add_argument("--admin-header", default="X-Admin-Token")
+    ap.add_argument("--allow-missing-keys", default="",
+                    help="comma-separated response keys whose removal is an approved "
+                         "security change (e.g. 'password,secret_key')")
     args = ap.parse_args()
+
+    allow_missing = frozenset(
+        k.strip() for k in args.allow_missing_keys.split(",") if k.strip()
+    )
 
     baseline_path = Path(args.baseline)
     if not baseline_path.exists():
@@ -131,7 +144,8 @@ def main():
             headers = {args.admin_header: args.admin_token} if args.admin_token else {}
             status, actual_shape, err = send(args.base_url, entry, headers)
             ok = no_auth_status == 401 and status == entry["status"] and not err
-            problems = compare(entry["shape"], actual_shape) if not err else [err]
+            problems = (compare(entry["shape"], actual_shape,
+                                allow_missing_keys=allow_missing) if not err else [err])
             record = {"request": label, "status_without_token": no_auth_status,
                       "status": status, "ok": ok and not problems}
             if problems:
@@ -149,10 +163,17 @@ def main():
         # returns 404 because the first one removed the resource.
         delete_ok = (entry["method"] == "DELETE"
                      and entry["status"] == 200 and status in (200, 204, 404))
-        if status != entry["status"] and not delete_ok:
+        # An operation that is not repeatable (creating a unique resource) may
+        # declare the extra statuses it is allowed to return on replay.
+        accept_status = entry.get("accept_status") or []
+        status_ok = status == entry["status"] or delete_ok or status in accept_status
+        if not status_ok:
             problems.append(f"status {entry['status']} -> {status}")
-        if not err and status != 404:
-            problems += compare(entry["shape"], actual_shape)
+        # A different accepted status means a different body shape; comparing
+        # shapes across them would report a false regression.
+        same_status = status == entry["status"]
+        if not err and status != 404 and same_status:
+            problems += compare(entry["shape"], actual_shape, allow_missing_keys=allow_missing)
         ok = not problems
         record = {"request": label, "status_expected": entry["status"],
                   "status": status, "ok": ok}
