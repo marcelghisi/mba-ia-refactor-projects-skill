@@ -10,3 +10,6 @@ venv/
 # SQLite
 *.db
 instance/
+
+# lagune (ferramenta de bancada)
+.lagune/
