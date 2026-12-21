@@ -42,7 +42,8 @@
           ]
         }
       ],
-      "classification": "preserved"
+      "classification": "protected",
+      "reason": "exposes financial data / destroys a resource; now requires X-Admin-Token (AP-12)"
     },
     {
       "method": "DELETE",
@@ -51,7 +52,13 @@
       "status": 200,
       "content_type": "text/html; charset=utf-8",
       "shape": "text",
-      "classification": "preserved"
+      "classification": "protected",
+      "reason": "exposes financial data / destroys a resource; now requires X-Admin-Token (AP-12)"
     }
+  ],
+  "approved_changes": [
+    "GET /api/admin/financial-report now requires X-Admin-Token (AP-12)",
+    "DELETE /api/users/:id now requires X-Admin-Token and cascades children (AP-11, AP-12)",
+    "DELETE response text changed: it no longer claims to leave orphans"
   ]
 }

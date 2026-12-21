@@ -1,14 +1,20 @@
+'use strict';
+
 const express = require('express');
-const AppManager = require('./AppManager');
-const { config } = require('./utils');
+const { buildRoutes } = require('./routes');
+const { errorHandler } = require('./middlewares/errorHandler');
 
-const app = express();
-app.use(express.json());
+/**
+ * Composition root. Recebe as dependências e devolve o app configurado.
+ * Não chama listen — isso é responsabilidade de server.js, o que permite
+ * instanciar a aplicação em teste sem ocupar porta.
+ */
+function createApp(deps) {
+    const app = express();
+    app.use(express.json());
+    app.use('/api', buildRoutes(deps));
+    app.use(errorHandler);
+    return app;
+}
 
-const manager = new AppManager();
-manager.initDb();
-manager.setupRoutes(app);
-
-app.listen(config.port, () => {
-    console.log(`Frankenstein LMS rodando na porta ${config.port}...`);
-});
+module.exports = { createApp };
