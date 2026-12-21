@@ -203,7 +203,12 @@
         },
         "sucesso": "bool"
       },
-      "classification": "preserved"
+      "classification": "preserved",
+      "accept_status": [
+        201,
+        409
+      ],
+      "note": "409 = email already registered; replay creates the same fixture twice"
     },
     {
       "method": "POST",
@@ -342,7 +347,13 @@
         ],
         "sucesso": "bool"
       },
-      "classification": "preserved"
+      "classification": "removed",
+      "reason": "executes caller-supplied SQL; no parameterization makes it safe (AP-05)"
     }
+  ],
+  "approved_changes": [
+    "GET /health no longer returns secret_key, db_path, debug (AP-06)",
+    "GET /usuarios and GET /usuarios/<id> no longer return the password field (AP-06)",
+    "POST /admin/query removed (AP-05)"
   ]
 }
