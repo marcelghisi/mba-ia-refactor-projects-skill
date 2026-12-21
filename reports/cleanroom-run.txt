@@ -1,0 +1,34 @@
+Clean-room — clone limpo do fork, bootstrap do zero, verify-all
+Data: 2026-12-21T17:58:51Z
+Origem: git clone (sem .venv, sem node_modules, sem *.db)
+
+== G8: skill identica nos 3 projetos
+== G1: deteccao de stack
+== G2/G3: findings por projeto
+== G4: boot + replay de contrato
+== G5: gate de confirmacao na Fase 2
+== G6/G7: catalogo e playbook
+
+==================================================================
+STATUS GATE     EVIDENCIA                                                 
+==================================================================
+ok     G8       skill copiada em ecommerce-api-legacy                      
+ok     G8       skill copiada em task-manager-api                          
+ok     G1       code-smells-project: Python / Flask 3.1.1                  
+ok     G1       ecommerce-api-legacy: JavaScript / Express ^4.18.2 (range) 
+ok     G1       task-manager-api: Python / Flask 3.0.0                     
+ok     G2       project 1: 21 findings, 10 CRITICAL/HIGH                   
+ok     G2       project 2: 18 findings, 10 CRITICAL/HIGH                   
+ok     G2       project 3: 19 findings, 9 CRITICAL/HIGH                    
+ok     G4       project 1: boot ok, preserved  GET /                                        200 ok 
+ok     G4       project 2: boot ok, protected  GET /api/admin/financial-report              401 -> 200 ok 
+ok     G4       project 3: boot ok, preserved  GET /                                        200 ok 
+ok     G5       audit-project-1.md termina pedindo confirmacao             
+ok     G5       audit-project-2.md termina pedindo confirmacao             
+ok     G5       audit-project-3.md termina pedindo confirmacao             
+ok     G6       23 anti-patterns no catalogo                               
+ok     G7       14 transformacoes no playbook                              
+ok     G6       catalogo cobre APIs deprecated                             
+==================================================================
+PASS: 17   FAIL: 0
+==================================================================

@@ -96,7 +96,9 @@ if wait_port 5060; then
         summary=$(sed -n 's/^  preserved \(.*\)$/preserved \1/p' "$TMP/r1.log" | head -1)
         record ok G4 "project 1: boot ok, $summary"
     else
-        record FAIL G4 "project 1: replay falhou (ver $TMP/r1.log)"
+        record FAIL G4 "project 1: replay falhou"
+        echo "--- falhas do project 1:"
+        grep -B1 -A3 "FAIL" "$TMP/r1.log" | head -20
     fi
 else
     record FAIL G4 "project 1: nao subiu na porta 5060"
@@ -116,7 +118,9 @@ if wait_port 3060; then
         summary=$(sed -n 's/^  protected \(.*\)$/protected \1/p' "$TMP/r2.log" | head -1)
         record ok G4 "project 2: boot ok, $summary"
     else
-        record FAIL G4 "project 2: replay falhou (ver $TMP/r2.log)"
+        record FAIL G4 "project 2: replay falhou"
+        echo "--- falhas do project 2:"
+        grep -B1 -A3 "FAIL" "$TMP/r2.log" | head -20
     fi
 else
     record FAIL G4 "project 2: nao subiu na porta 3060"
@@ -141,7 +145,7 @@ if wait_port 5061; then
     else
         record FAIL G4 "project 3: replay falhou"
         echo "--- falhas do project 3:"
-        grep -A2 "FAIL" "$TMP/r3.log" | head -20
+        grep -B1 -A3 "FAIL" "$TMP/r3.log" | head -20
     fi
 else
     record FAIL G4 "project 3: nao subiu na porta 5061"
