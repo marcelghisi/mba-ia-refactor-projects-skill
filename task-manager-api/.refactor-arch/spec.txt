@@ -1,0 +1,20 @@
+GET /
+GET /health
+GET /tasks
+GET /tasks/1
+POST /tasks {"title":"Task Contrato","description":"spec","priority":2,"user_id":1,"category_id":1,"due_date":"2027-01-10","tags":["a","b"]}
+PUT /tasks/11 {"status":"in_progress","priority":1}
+GET /tasks/search?q=Task
+GET /tasks/stats
+GET /users
+GET /users/1
+POST /users {"name":"Contrato User","email":"contrato@example.com","password":"senha123","role":"user"}
+PUT /users/4 {"name":"Contrato User 2"}
+GET /users/1/tasks
+POST /login {"email":"contrato@example.com","password":"senha123"}
+GET /reports/summary
+GET /reports/user/1
+GET /categories
+POST /categories {"name":"Contrato","description":"cat","color":"#123456"}
+PUT /categories/5 {"name":"Contrato 2"}
+DELETE /categories/5

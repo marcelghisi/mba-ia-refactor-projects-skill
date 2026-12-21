@@ -1,0 +1,430 @@
+{
+  "base_url": "http://127.0.0.1:5051",
+  "captured_at": "2026-12-21T17:47:22+00:00",
+  "request_count": 20,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "message": "str",
+        "version": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "status": "str",
+        "timestamp": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": [
+        {
+          "category_id": "int",
+          "category_name": "str",
+          "created_at": "str",
+          "description": "str",
+          "due_date": "str",
+          "id": "int",
+          "overdue": "bool",
+          "priority": "int",
+          "status": "str",
+          "tags": [],
+          "title": "str",
+          "updated_at": "str",
+          "user_id": "int",
+          "user_name": "str"
+        }
+      ],
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/1",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "category_id": "int",
+        "created_at": "str",
+        "description": "str",
+        "due_date": "str",
+        "id": "int",
+        "overdue": "bool",
+        "priority": "int",
+        "status": "str",
+        "tags": [],
+        "title": "str",
+        "updated_at": "str",
+        "user_id": "int"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/tasks",
+      "body": "{\"title\":\"Task Contrato\",\"description\":\"spec\",\"priority\":2,\"user_id\":1,\"category_id\":1,\"due_date\":\"2027-01-10\",\"tags\":[\"a\",\"b\"]}",
+      "status": 201,
+      "content_type": "application/json",
+      "shape": {
+        "category_id": "int",
+        "created_at": "str",
+        "description": "str",
+        "due_date": "str",
+        "id": "int",
+        "priority": "int",
+        "status": "str",
+        "tags": [
+          "str"
+        ],
+        "title": "str",
+        "updated_at": "str",
+        "user_id": "int"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "PUT",
+      "path": "/tasks/11",
+      "body": "{\"status\":\"in_progress\",\"priority\":1}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "category_id": "int",
+        "created_at": "str",
+        "description": "str",
+        "due_date": "str",
+        "id": "int",
+        "priority": "int",
+        "status": "str",
+        "tags": [
+          "str"
+        ],
+        "title": "str",
+        "updated_at": "str",
+        "user_id": "int"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/search?q=Task",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": [
+        {
+          "category_id": "int",
+          "created_at": "str",
+          "description": "str",
+          "due_date": "str",
+          "id": "int",
+          "priority": "int",
+          "status": "str",
+          "tags": [
+            "str"
+          ],
+          "title": "str",
+          "updated_at": "str",
+          "user_id": "int"
+        }
+      ],
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/stats",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "cancelled": "int",
+        "completion_rate": "float",
+        "done": "int",
+        "in_progress": "int",
+        "overdue": "int",
+        "pending": "int",
+        "total": "int"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": [
+        {
+          "active": "bool",
+          "created_at": "str",
+          "email": "str",
+          "id": "int",
+          "name": "str",
+          "role": "str",
+          "task_count": "int"
+        }
+      ],
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/users/1",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "active": "bool",
+        "created_at": "str",
+        "email": "str",
+        "id": "int",
+        "name": "str",
+        "password": "str",
+        "role": "str",
+        "tasks": [
+          {
+            "category_id": "int",
+            "created_at": "str",
+            "description": "str",
+            "due_date": "str",
+            "id": "int",
+            "priority": "int",
+            "status": "str",
+            "tags": [],
+            "title": "str",
+            "updated_at": "str",
+            "user_id": "int"
+          }
+        ]
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/users",
+      "body": "{\"name\":\"Contrato User\",\"email\":\"contrato@example.com\",\"password\":\"senha123\",\"role\":\"user\"}",
+      "status": 201,
+      "content_type": "application/json",
+      "shape": {
+        "active": "bool",
+        "created_at": "str",
+        "email": "str",
+        "id": "int",
+        "name": "str",
+        "password": "str",
+        "role": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/4",
+      "body": "{\"name\":\"Contrato User 2\"}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "active": "bool",
+        "created_at": "str",
+        "email": "str",
+        "id": "int",
+        "name": "str",
+        "password": "str",
+        "role": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/users/1/tasks",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": [
+        {
+          "created_at": "str",
+          "description": "str",
+          "due_date": "str",
+          "id": "int",
+          "overdue": "bool",
+          "priority": "int",
+          "status": "str",
+          "title": "str"
+        }
+      ],
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "body": "{\"email\":\"contrato@example.com\",\"password\":\"senha123\"}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "message": "str",
+        "token": "str",
+        "user": {
+          "active": "bool",
+          "created_at": "str",
+          "email": "str",
+          "id": "int",
+          "name": "str",
+          "password": "str",
+          "role": "str"
+        }
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/reports/summary",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "generated_at": "str",
+        "overdue": {
+          "count": "int",
+          "tasks": [
+            {
+              "days_overdue": "int",
+              "due_date": "str",
+              "id": "int",
+              "title": "str"
+            }
+          ]
+        },
+        "overview": {
+          "total_categories": "int",
+          "total_tasks": "int",
+          "total_users": "int"
+        },
+        "recent_activity": {
+          "tasks_completed_last_7_days": "int",
+          "tasks_created_last_7_days": "int"
+        },
+        "tasks_by_priority": {
+          "critical": "int",
+          "high": "int",
+          "low": "int",
+          "medium": "int",
+          "minimal": "int"
+        },
+        "tasks_by_status": {
+          "cancelled": "int",
+          "done": "int",
+          "in_progress": "int",
+          "pending": "int"
+        },
+        "user_productivity": [
+          {
+            "completed_tasks": "int",
+            "completion_rate": "float",
+            "total_tasks": "int",
+            "user_id": "int",
+            "user_name": "str"
+          }
+        ]
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/reports/user/1",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "statistics": {
+          "cancelled": "int",
+          "completion_rate": "float",
+          "done": "int",
+          "high_priority": "int",
+          "in_progress": "int",
+          "overdue": "int",
+          "pending": "int",
+          "total_tasks": "int"
+        },
+        "user": {
+          "email": "str",
+          "id": "int",
+          "name": "str"
+        }
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/categories",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": [
+        {
+          "color": "str",
+          "created_at": "str",
+          "description": "str",
+          "id": "int",
+          "name": "str",
+          "task_count": "int"
+        }
+      ],
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/categories",
+      "body": "{\"name\":\"Contrato\",\"description\":\"cat\",\"color\":\"#123456\"}",
+      "status": 201,
+      "content_type": "application/json",
+      "shape": {
+        "color": "str",
+        "created_at": "str",
+        "description": "str",
+        "id": "int",
+        "name": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "PUT",
+      "path": "/categories/5",
+      "body": "{\"name\":\"Contrato 2\"}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "color": "str",
+        "created_at": "str",
+        "description": "str",
+        "id": "int",
+        "name": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "DELETE",
+      "path": "/categories/5",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "message": "str"
+      },
+      "classification": "preserved"
+    }
+  ]
+}

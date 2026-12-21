@@ -1,0 +1,4 @@
+POST /api/checkout {"usr":"Contrato","eml":"contrato@example.com","pwd":"x","c_id":2,"card":"4111222233334444"}
+POST /api/checkout {"usr":"Contrato2","eml":"contrato2@example.com","pwd":"x","c_id":1,"card":"5111222233334444"}
+GET /api/admin/financial-report
+DELETE /api/users/2

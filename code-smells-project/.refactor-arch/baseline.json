@@ -1,0 +1,348 @@
+{
+  "base_url": "http://127.0.0.1:5050",
+  "captured_at": "2026-12-21T17:46:56+00:00",
+  "request_count": 18,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "endpoints": {
+          "health": "str",
+          "login": "str",
+          "pedidos": "str",
+          "produtos": "str",
+          "relatorios": "str",
+          "usuarios": "str"
+        },
+        "mensagem": "str",
+        "versao": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "ambiente": "str",
+        "counts": {
+          "pedidos": "int",
+          "produtos": "int",
+          "usuarios": "int"
+        },
+        "database": "str",
+        "db_path": "str",
+        "debug": "bool",
+        "secret_key": "str",
+        "status": "str",
+        "versao": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/produtos",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": [
+          {
+            "ativo": "int",
+            "categoria": "str",
+            "criado_em": "str",
+            "descricao": "str",
+            "estoque": "int",
+            "id": "int",
+            "nome": "str",
+            "preco": "float"
+          }
+        ],
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/produtos/1",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": {
+          "ativo": "int",
+          "categoria": "str",
+          "criado_em": "str",
+          "descricao": "str",
+          "estoque": "int",
+          "id": "int",
+          "nome": "str",
+          "preco": "float"
+        },
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/produtos/busca?q=notebook",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": [
+          {
+            "ativo": "int",
+            "categoria": "str",
+            "criado_em": "str",
+            "descricao": "str",
+            "estoque": "int",
+            "id": "int",
+            "nome": "str",
+            "preco": "float"
+          }
+        ],
+        "sucesso": "bool",
+        "total": "int"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/produtos",
+      "body": "{\"nome\":\"Produto Contrato\",\"descricao\":\"spec\",\"preco\":12.5,\"estoque\":7,\"categoria\":\"geral\"}",
+      "status": 201,
+      "content_type": "application/json",
+      "shape": {
+        "dados": {
+          "id": "int"
+        },
+        "mensagem": "str",
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "PUT",
+      "path": "/produtos/1",
+      "body": "{\"nome\":\"Notebook Gamer\",\"descricao\":\"Notebook potente para jogos\",\"preco\":5999.99,\"estoque\":10,\"categoria\":\"informatica\"}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "mensagem": "str",
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "DELETE",
+      "path": "/produtos/11",
+      "body": null,
+      "status": 404,
+      "content_type": "application/json",
+      "shape": {
+        "erro": "str"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/usuarios",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": [
+          {
+            "criado_em": "str",
+            "email": "str",
+            "id": "int",
+            "nome": "str",
+            "senha": "str",
+            "tipo": "str"
+          }
+        ],
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/usuarios/1",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": {
+          "criado_em": "str",
+          "email": "str",
+          "id": "int",
+          "nome": "str",
+          "senha": "str",
+          "tipo": "str"
+        },
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/usuarios",
+      "body": "{\"nome\":\"Contrato User\",\"email\":\"contrato@example.com\",\"senha\":\"senha123\",\"tipo\":\"cliente\"}",
+      "status": 201,
+      "content_type": "application/json",
+      "shape": {
+        "dados": {
+          "id": "int"
+        },
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "body": "{\"email\":\"contrato@example.com\",\"senha\":\"senha123\"}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": {
+          "email": "str",
+          "id": "int",
+          "nome": "str",
+          "tipo": "str"
+        },
+        "mensagem": "str",
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/pedidos",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": [
+          {
+            "criado_em": "str",
+            "id": "int",
+            "itens": [
+              {
+                "preco_unitario": "float",
+                "produto_id": "int",
+                "produto_nome": "str",
+                "quantidade": "int"
+              }
+            ],
+            "status": "str",
+            "total": "float",
+            "usuario_id": "int"
+          }
+        ],
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/pedidos/usuario/1",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": [
+          {
+            "criado_em": "str",
+            "id": "int",
+            "itens": [
+              {
+                "preco_unitario": "float",
+                "produto_id": "int",
+                "produto_nome": "str",
+                "quantidade": "int"
+              }
+            ],
+            "status": "str",
+            "total": "float",
+            "usuario_id": "int"
+          }
+        ],
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/pedidos",
+      "body": "{\"usuario_id\":1,\"itens\":[{\"produto_id\":1,\"quantidade\":1}]}",
+      "status": 201,
+      "content_type": "application/json",
+      "shape": {
+        "dados": {
+          "pedido_id": "int",
+          "total": "float"
+        },
+        "mensagem": "str",
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "PUT",
+      "path": "/pedidos/1/status",
+      "body": "{\"status\":\"aprovado\"}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "mensagem": "str",
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "GET",
+      "path": "/relatorios/vendas",
+      "body": null,
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": {
+          "desconto_aplicavel": "float",
+          "faturamento_bruto": "float",
+          "faturamento_liquido": "float",
+          "pedidos_aprovados": "int",
+          "pedidos_cancelados": "int",
+          "pedidos_pendentes": "int",
+          "ticket_medio": "float",
+          "total_pedidos": "int"
+        },
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    },
+    {
+      "method": "POST",
+      "path": "/admin/query",
+      "body": "{\"sql\":\"SELECT COUNT(*) AS n FROM produtos\"}",
+      "status": 200,
+      "content_type": "application/json",
+      "shape": {
+        "dados": [
+          {
+            "n": "int"
+          }
+        ],
+        "sucesso": "bool"
+      },
+      "classification": "preserved"
+    }
+  ]
+}
