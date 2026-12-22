@@ -8,6 +8,8 @@ const sqlite3 = require('sqlite3');
  */
 function open(path) {
     const handle = new sqlite3.Database(path);
+    // Sem isto, o ON DELETE CASCADE declarado no schema nunca é aplicado.
+    handle.run('PRAGMA foreign_keys = ON');
 
     const db = {
         run(sql, params = []) {

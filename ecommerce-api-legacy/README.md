@@ -10,7 +10,7 @@ npm install
 npm install-scripts approve sqlite3   # npm 12+ bloqueia install scripts por padrão
 npm rebuild sqlite3
 
-cp .env.example .env      # defina ADMIN_TOKEN e PAYMENT_GATEWAY_KEY
+cp .env.example .env      # defina ADMIN_TOKEN
 npm start
 ```
 
@@ -97,7 +97,7 @@ registrada no relatório.
 ## Validação
 
 ```bash
-ADMIN_TOKEN=test-admin PAYMENT_GATEWAY_KEY=test-key npm start &
+ADMIN_TOKEN=test-admin npm start &
 python3 .claude/skills/refactor-arch/scripts/replay_contract.py \
   --baseline .refactor-arch/baseline.json \
   --base-url http://127.0.0.1:3000 \

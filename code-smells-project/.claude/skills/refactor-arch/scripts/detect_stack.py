@@ -172,34 +172,100 @@ def detect_tables(sources: list[Path]):
     return sorted(tables)
 
 
-ROUTE_PATTERNS = [
-    # Flask / FastAPI decorators
-    re.compile(r"@\w+\.(?:route|get|post|put|patch|delete)\(\s*[\"']([^\"']+)[\"'](?:[^)]*methods\s*=\s*\[([^\]]+)\])?"),
-    # Flask add_url_rule
-    re.compile(r"add_url_rule\(\s*[\"']([^\"']+)[\"'][^)]*methods\s*=\s*\[([^\]]+)\]"),
-    # Express
-    re.compile(r"\b(?:app|router)\.(get|post|put|patch|delete|all)\(\s*[\"']([^\"']+)[\"']"),
-]
+ROUTE_DECORATOR = re.compile(
+    r"@(\w+)\.(route|get|post|put|patch|delete)\(\s*[\"']([^\"']+)[\"']"
+    r"(?:[^)]*methods\s*=\s*\[([^\]]+)\])?"
+)
+ROUTE_ADD_URL_RULE = re.compile(
+    r"add_url_rule\(\s*[\"']([^\"']+)[\"'][^)]*methods\s*=\s*\[([^\]]+)\]"
+)
+ROUTE_EXPRESS = re.compile(
+    r"\b(\w+)\.(get|post|put|patch|delete|all)\(\s*[\"']([^\"']+)[\"']"
+)
+ROUTER_DEF = re.compile(r"(\w+)\s*=\s*(?:express\s*\.\s*)?Router\s*\(")
+USE_MOUNT = re.compile(r"\.use\(\s*[\"']([^\"']+)[\"']\s*,\s*([\w.]+)")
+BLUEPRINT_DEF = re.compile(r"(\w+)\s*=\s*Blueprint\s*\(")
+BLUEPRINT_MOUNT = re.compile(
+    r"register_blueprint\(\s*(\w+)[^)]*?url_prefix\s*=\s*[\"']([^\"']+)[\"']"
+)
+
+
+def _join(prefix: str, path: str) -> str:
+    """Concatena prefixo de mount e caminho sem duplicar ou perder a barra."""
+    if not prefix:
+        return path
+    if path in ("", "/"):
+        return prefix or "/"
+    return prefix.rstrip("/") + "/" + path.lstrip("/")
+
+
+def _collect_mounts(sources: list[Path]) -> tuple[dict[str, str], list[str], set[str]]:
+    """Mapeia variável de router/blueprint → prefixo de mount.
+
+    Cobre `app.use('/api', router)` e `register_blueprint(bp, url_prefix='/x')`.
+    Um mount cujo alvo é uma chamada de função (`app.use('/api', build(deps))`)
+    não é resolvível estaticamente; nesse caso a lista de prefixos soltos é
+    devolvida para o chamador aplicar a heurística de prefixo único.
+    """
+    named: dict[str, str] = {}
+    loose: list[str] = []
+    router_vars: set[str] = set()
+    blueprint_vars: set[str] = set()
+
+    for f in sources:
+        text = read(f)
+        router_vars.update(ROUTER_DEF.findall(text))
+        blueprint_vars.update(BLUEPRINT_DEF.findall(text))
+
+    for f in sources:
+        text = read(f)
+        for prefix, target in USE_MOUNT.findall(text):
+            if target in router_vars or target in blueprint_vars:
+                named[target] = prefix
+            else:
+                loose.append(prefix)
+        for name, prefix in BLUEPRINT_MOUNT.findall(text):
+            named[name] = prefix
+
+    return named, sorted(set(loose)), router_vars | blueprint_vars
 
 
 def detect_routes(sources: list[Path]):
+    named_mounts, loose_mounts, container_vars = _collect_mounts(sources)
+    # Heurística: um único prefixo solto no projeto é o mount do router que não
+    # conseguimos nomear (ex.: `app.use('/api', buildRoutes(deps))`).
+    fallback = loose_mounts[0] if len(loose_mounts) == 1 else ""
+
     routes = []
     for f in sources:
         text = read(f)
-        for m in ROUTE_PATTERNS[0].finditer(text):
-            path, methods = m.group(1), m.group(2)
+
+        for receiver, verb, path, methods in ROUTE_DECORATOR.findall(text):
+            prefix = named_mounts.get(receiver, "")
+            if not prefix and receiver not in ("app", "api", "bp"):
+                prefix = fallback
+            full = _join(prefix, path)
             if methods:
                 for meth in re.findall(r"[\"'](\w+)[\"']", methods):
-                    routes.append({"method": meth.upper(), "path": path, "file": str(f)})
+                    routes.append({"method": meth.upper(), "path": full, "file": str(f)})
             else:
-                routes.append({"method": "GET", "path": path, "file": str(f)})
-        for m in ROUTE_PATTERNS[1].finditer(text):
-            path, methods = m.group(1), m.group(2)
+                routes.append({"method": verb.upper(), "path": full, "file": str(f)})
+
+        for path, methods in ROUTE_ADD_URL_RULE.findall(text):
             for meth in re.findall(r"[\"'](\w+)[\"']", methods):
                 routes.append({"method": meth.upper(), "path": path, "file": str(f)})
-        for m in ROUTE_PATTERNS[2].finditer(text):
-            meth, path = m.group(1).upper(), m.group(2)
-            routes.append({"method": "GET" if meth == "ALL" else meth, "path": path, "file": str(f)})
+
+        for receiver, verb, path in ROUTE_EXPRESS.findall(text):
+            # Só `app`, `server` e routers declarados são registradores de rota.
+            # Sem este filtro, `db.get("SELECT ...")` e `req.get('X-...')` viram rotas.
+            if receiver not in ("app", "server") and receiver not in container_vars:
+                continue
+            prefix = "" if receiver in ("app", "server") else named_mounts.get(receiver, fallback)
+            routes.append({
+                "method": "GET" if verb.upper() == "ALL" else verb.upper(),
+                "path": _join(prefix, path),
+                "file": str(f),
+            })
 
     seen, unique = set(), []
     for r in routes:
@@ -323,7 +389,11 @@ def main():
     arch = detect_architecture(root, sources, loc)
     domain_kind, domain_resources = detect_domain(tables, routes)
 
-    fw_version = pins.get((framework or "").lower()) if framework else None
+    # O rótulo do framework não é a chave do manifest (@nestjs/core → NestJS).
+    fw_key = next(
+        (k for k, (label, _lang) in FRAMEWORKS.items() if label == framework), None
+    )
+    fw_version = pins.get(fw_key) if fw_key else None
 
     report = {
         "project": root.name,
@@ -352,6 +422,10 @@ def main():
     if orms:
         db_display += f" ({', '.join(orms)})"
 
+    tabelas_display = ", ".join(tables) if tables else "none detected"
+    if dbs:
+        tabelas_display += f" ({', '.join(dbs)})"
+
     print("================================")
     print("PHASE 1: PROJECT ANALYSIS")
     print("================================")
@@ -362,9 +436,7 @@ def main():
     print(f"Architecture:  {arch['shape']} — {arch['layer_count']} layer(s), "
           f"largest file {arch['largest_file']['loc']} LOC")
     print(f"Source files:  {len(sources)} files analyzed ({arch['total_loc']} lines)")
-    print(f"DB tables:     {', '.join(tables) if tables else 'none detected'}")
-    print(f"Database:      {db_display}")
-    print(f"Routes:        {len(routes)}")
+    print(f"DB tables:     {tabelas_display}")
     print("================================")
 
     if args.out:

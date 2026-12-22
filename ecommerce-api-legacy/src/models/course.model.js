@@ -7,8 +7,5 @@ async function findActiveById(db, id) {
     );
 }
 
-async function findAll(db) {
-    return db.all('SELECT id, title, price, active FROM courses ORDER BY id');
-}
 
-module.exports = { findActiveById, findAll };
+module.exports = { findActiveById };

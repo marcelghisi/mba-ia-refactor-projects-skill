@@ -40,15 +40,20 @@ async function checkout(payload, { db, config, logger }) {
         if (!ok) {
             throw new UnauthorizedError('Credenciais inválidas');
         }
-        if (needsUpgrade) {
+        // Só regrava o hash quando há senha em mãos. `pwd` pode ser undefined
+        // em um payload legado; passar undefined para scrypt estoura TypeError.
+        if (needsUpgrade && pwd) {
             await userModel.updatePassword(db, existing.id, await hashPassword(pwd));
         }
         userId = existing.id;
     } else {
+        if (!pwd) {
+            throw new ValidationError('Senha é obrigatória');
+        }
         userId = await userModel.create(db, {
             name: usr,
             email: eml,
-            pass: await hashPassword(pwd || '123456'),
+            pass: await hashPassword(pwd),
         });
     }
 

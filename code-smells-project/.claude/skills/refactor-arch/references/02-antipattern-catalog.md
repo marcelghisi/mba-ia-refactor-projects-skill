@@ -22,13 +22,19 @@ When a finding could be two levels, take the lower one and say why. Inflation is
 **Signals**
 ```
 SECRET_KEY\s*=\s*["'][^"']+["']
-(password|passwd|pwd|dbPass|apiKey|api_key|token|secret)\s*[:=]\s*["'][^"']{4,}["']
+(password|passwd|pwd|dbPass|apiKey|api_key|token|secret)\s*[:=]\s*["'][^"']+["']
 pk_live_|sk_live_|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}
 smtplib.*login\([^)]*["'][^"']+["']
 ```
-Also: a literal assigned as a **dict key** (`app.config["SECRET_KEY"] = "..."`) or a **JS object property** (`{ dbPass: "..." }`). These are the two shapes automated scanners miss and they are the most common.
+JavaScript adds three shapes the Python-oriented patterns miss:
+```
+\bpass\s*:\s*["'][^"']+["']        # object property, not an identifier binding
+\|\|\s*["'][^"']+["']              # fallback default: `pwd || "123456"`
+\?\?\s*["'][^"']+["']              # nullish fallback, same defect
+```
+Also: a literal assigned as a **dict key** (`app.config["SECRET_KEY"] = "..."`). Dict keys and JS object properties are the two shapes automated scanners miss and they are the most common.
 
-**False positives** — `"changeme"`, `os.environ.get(...)`, `.env.example` placeholders, test fixtures with obviously fake values. Still report them, at the severity the value's *role* implies, and say it is a placeholder.
+**False positives** — `"changeme"`, `os.environ.get(...)`, `process.env.X || ''`, `.env.example` placeholders, test fixtures with obviously fake values. A `||` fallback is *not* always a finding: `process.env.PORT || '3000'` is fine, `pwd || '123456'` is a hardcoded credential. Judge by what the value is used for.
 
 **Impact** — anyone with read access to the repo has production access.
 
@@ -69,12 +75,12 @@ Any query string built with `+`, f-string, `%` or `.format()` where a variable r
 **Signals**
 ```
 hashlib\.md5\(|hashlib\.sha1\(|createHash\(['"]md5
-senha\s+TEXT|password\s+TEXT            # schema with no length/format intent
+senha\s+TEXT|pass\s+TEXT               # schema with no length/format intent
 WHERE.*senha\s*=\s*["']
-password\s*==|senha\s*==                 # direct comparison
+password\s*==|senha\s*==|stored\s*===\s*plain|pass\s*===\s*
 base64.*password|password.*base64
 ```
-**False positives** — MD5 used as a **cache key** or non-security checksum is not this finding. Only password/auth use counts.
+**False positives** — MD5 used as a **cache key** or non-security checksum is not this finding. Only password/auth use counts. And `password TEXT` / `pass TEXT` is the *correct* column type for a bcrypt/scrypt/argon2 hash, which is also TEXT — so a `TEXT` column is only a signal when the code stores or compares a raw value, not when it stores a hash.
 
 **Impact** — every password is recoverable from a database dump, often instantly.
 
@@ -176,8 +182,9 @@ check_same_thread\s*=\s*False
 ['"]fake[-_]?token|token.*\+\s*str\(user\.id\)
 if not user\.active|no auth decorator on admin routes
 login.*WHERE.*senha\s*=\s*\?
+token\s*!==\s*|token\s*==\s*          # non-constant-time credential compare
 ```
-Also: a `/login` that returns a user object without issuing a verifiable credential; admin routes with no guard at all.
+Also: a `/login` that returns a user object without issuing a verifiable credential; admin routes with no guard at all; a token that is a predictable string built from an id.
 
 **Impact** — authentication is decorative; anyone is any user.
 

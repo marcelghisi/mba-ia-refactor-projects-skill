@@ -21,35 +21,26 @@ requisições de contrato.
 
 ## A) Análise Manual
 
-Feita lendo o código dos três projetos antes de escrever qualquer linha da
-skill. Os relatórios completos, com todas as linhas, estão em
-`reports/audit-project-{1,2,3}.md`.
+Feita lendo o código dos três projetos **antes** de escrever a skill, como o
+enunciado pede: o objetivo é entender quais padrões a skill precisa detectar,
+não esgotar o inventário. Aqui ficam os achados de maior impacto arquitetural de
+cada projeto; a lista completa está nos relatórios.
 
 ### Projeto 1 — `code-smells-project` (Python/Flask, e-commerce)
 
 | Sev. | Problema | Local | Por que importa |
 |---|---|---|---|
-| CRITICAL | SQL Injection por concatenação | `models.py:28,47-50,57-61,109-111,291-297` (22 sítios) | Qualquer string do usuário vira SQL. `login_usuario` é contornável com `' OR '1'='1` |
+| CRITICAL | SQL Injection por concatenação | `models.py:28,47-50,57-61,109-111,291-297` (22 sítios) | Qualquer string do usuário vira SQL; `login_usuario` é contornável com `' OR '1'='1` |
 | CRITICAL | Senhas em texto puro | `models.py:83,99,110,126-129`; `database.py:75-79` | Um dump do banco — ou a SQLi acima — entrega todas as senhas |
-| CRITICAL | `SECRET_KEY` hardcoded | `app.py:7` | Quem lê o repo forja sessão |
-| CRITICAL | Endpoints destrutivos sem auth | `app.py:47-57`, `app.py:59-78` | `/admin/query` executa SQL arbitrário; `/admin/reset-db` apaga tudo |
-| CRITICAL | God Module | `models.py:1-314` | 4 domínios, 4 responsabilidades, nenhuma testável isoladamente |
-| CRITICAL | Segredo e senha na resposta HTTP | `controllers.py:289`; `models.py:83,99` | `/health` publica a chave; `/usuarios` publica as senhas |
-| HIGH | Lógica de negócio no controller | `controllers.py:24-96,188-220` | Regra presa ao HTTP, duplicada entre criar e atualizar |
-| HIGH | Conexão global mutável | `database.py:4-10` | Sem isolamento por request; `check_same_thread=False` remove a única guarda |
-| HIGH | Escrita multi-etapa sem transação | `models.py:133-169` | Pedido parcial e estoque baixado sem registro |
-| HIGH | Nenhuma autenticação | `app.py:11-30` | O `tipo` (`admin`/`cliente`) existe e nunca é consultado |
+| CRITICAL | `SECRET_KEY` hardcoded e devolvida em `/health` | `app.py:7`; `controllers.py:289` | Quem lê o repo forja sessão; a chave sai na resposta HTTP |
+| CRITICAL | Endpoints destrutivos sem autenticação | `app.py:47-57,59-78` | `/admin/query` executa SQL arbitrário; `/admin/reset-db` apaga tudo |
+| CRITICAL | God Module | `models.py:1-314` | Quatro domínios e quatro responsabilidades sem costura |
+| HIGH | Lógica de negócio no controller | `controllers.py:24-96,188-220` | Regra presa ao HTTP e duplicada entre criar e atualizar |
 | MEDIUM | N+1 | `models.py:171-201,203-233` | 1 + N + 2N consultas por listagem |
-| MEDIUM | Validação duplicada | `controllers.py:24-62` vs `64-96` | A atualização já aceita categoria que a criação rejeita |
-| MEDIUM | `except Exception` + `str(e)` ao cliente | `controllers.py` (16 sítios) | Vaza detalhe interno e perde o traceback |
-| MEDIUM | Sem validação em `criar_usuario` | `controllers.py:146-165` | Aceita `not-an-email` e senha `1` |
-| MEDIUM | Sem paginação | `models.py:4-22,72-87,203-233` | Funciona com 10 linhas, morre em produção |
-| MEDIUM | `print` como logging, com e-mail | `controllers.py` (14 sítios) | PII em stdout |
-| MEDIUM | CORS aberto | `app.py:9` | `CORS(app)` sem origens: qualquer site dirige a API |
-| LOW | Magic numbers | `models.py:256-262` | Limiares de desconto sem nome |
-| LOW | Nomenclatura | `id` sombreando builtin, `cursor2/3` | — |
-| LOW | Imports mortos | `models.py:2`, `database.py:2` | — |
-| LOW | APIs deprecated | `app.py:88`, `database.py:10` | `debug=True` fixo no entrypoint |
+| MEDIUM | `except Exception` devolvendo `str(e)` ao cliente | `controllers.py` (16 sítios) | Vaza detalhe interno e perde o traceback |
+| LOW | Magic numbers no cálculo de desconto | `models.py:256-262` | Limiares sem nome; ninguém sabe se 10000 é receita ou quantidade |
+
+*Relatório completo, 21 findings: `reports/audit-project-1.md`.*
 
 ### Projeto 2 — `ecommerce-api-legacy` (Node/Express, LMS com checkout)
 
@@ -57,21 +48,15 @@ skill. Os relatórios completos, com todas as linhas, estão em
 |---|---|---|---|
 | CRITICAL | Chave de pagamento `pk_live_*` em código | `src/utils.js:1-7` | Exposição financeira: quem lê o repo cobra no gateway |
 | CRITICAL | God Class | `src/AppManager.js:4-139` | Conexão, schema, seed, rotas, pagamento, relatório e delete na mesma classe |
-| CRITICAL | "Hash" de senha em base64 | `src/utils.js:17-23` | Determinístico, sem salt, saída de 10 chars; usuários diferentes colidem |
+| CRITICAL | "Hash" de senha em base64 | `src/utils.js:17-23` | Determinístico, sem salt, saída de 10 chars; usuários colidem |
 | CRITICAL | Cartão e chave no log | `src/AppManager.js:45` | Violação PCI; os dados sobrevivem ao request |
 | CRITICAL | Auth que não autentica | `src/AppManager.js:40-75` | `pwd` é aceito e ignorado: checkout como qualquer e-mail |
 | CRITICAL | Sem transação nem cascade | `src/AppManager.js:50-63,131-137` | Matrícula sem pagamento; delete deixa órfãos e responde 200 |
-| HIGH | Lógica no handler | `src/AppManager.js:28-78` | 50 linhas, 8 responsabilidades |
-| HIGH | Estado global mutável | `src/utils.js:9-10,25` | `globalCache` cresce sem limite |
-| HIGH | Sem DI | `src/AppManager.js:7`; `src/app.js:8-10` | Não dá para instanciar a app em teste |
-| MEDIUM | N+1 no relatório | `src/AppManager.js:80-129` | 1 + N + 2N; ordem do array depende do timing |
-| MEDIUM | Erros ignorados | `src/AppManager.js:57,104,106,133` | Falha de escrita reporta sucesso |
-| MEDIUM | Sem validação de entrada | `src/AppManager.js:29-35` | Email e cartão sem formato; campos abreviados |
-| MEDIUM | `console.log` como logging | `src/AppManager.js:45` | — |
-| LOW | Magic strings | `"PAID"`/`"DENIED"` em 4 sítios | Um typo quebra o faturamento |
-| LOW | Nomenclatura | `u, e, p, cid, cc` | A regra de pagamento é ilegível |
-| LOW | Import morto | `totalRevenue` | — |
-| LOW | `res.send` misto | `src/AppManager.js:38,48,84,135` | Cliente não parseia erro |
+| MEDIUM | N+1 no relatório financeiro | `src/AppManager.js:80-129` | 1 + N + 2N; a ordem do array depende do timing dos callbacks |
+| MEDIUM | Erros ignorados, sem middleware | `src/AppManager.js:57,104,106,133` | Falha de escrita reporta sucesso |
+| LOW | Magic strings `PAID`/`DENIED` | 4 sítios | Um typo quebra o faturamento |
+
+*Relatório completo, 18 findings: `reports/audit-project-2.md`.*
 
 ### Projeto 3 — `task-manager-api` (Python/Flask, task manager)
 
@@ -81,23 +66,15 @@ O caso mais interessante: **as camadas existem e não funcionam**.
 |---|---|---|---|
 | CRITICAL | `SECRET_KEY` hardcoded | `app.py:13` | — |
 | CRITICAL | Credencial SMTP hardcoded | `services/notification_service.py:9-10` | Caixa de e-mail real; phishing do domínio da empresa |
-| CRITICAL | MD5 sem salt para senha | `models/user.py:29,32` | Reversível com tabela pré-computada; seed com senha de 4 chars |
+| CRITICAL | MD5 sem salt para senha | `models/user.py:29,32` | Reversível com tabela pré-computada; seed com 4 caracteres |
 | CRITICAL | Hash de senha na resposta | `models/user.py:21` | `GET /users` vira dump de hashes |
-| CRITICAL | Token falso | `routes/user_routes.py:207-211` | `fake-jwt-token-<id>`: previsível, sem assinatura, sem expiração, e nada verifica |
+| CRITICAL | Token falso | `routes/user_routes.py:207-211` | `fake-jwt-token-<id>`: previsível, sem assinatura, e nada verifica |
 | HIGH | Regra dentro da rota | `routes/task_routes.py` (299 linhas) | Validação, serialização e cálculo de atraso no handler |
-| HIGH | Serialização triplicada | `task_routes.py:16-59,69-80`; `user_routes.py:160-181` | Três shapes divergentes para a mesma task |
-| HIGH | Service layer vazia | `services/` 49 LOC vs `routes/` 734 LOC | Separação no papel |
-| HIGH | Validador morto | `utils/helpers.py:57-108` | `process_task_data` existe, nada importa, e as rotas duplicam a mesma lógica |
+| HIGH | Validador morto | `utils/helpers.py:57-108` | `process_task_data` existe, nada importa, e as rotas duplicam a lógica |
 | MEDIUM | N+1 | `task_routes.py:41-57`; `report_routes.py:53-68,157-165` | 1 + 2N em `/tasks` |
-| MEDIUM | 12 `except` nus | 3 arquivos de rota + helpers | Bug vira 500 sem rastro |
-| MEDIUM | Sem paginação | `/tasks`, `/tasks/search`, `/users` | — |
-| MEDIUM | `print` como logging | 9 sítios | — |
-| MEDIUM | CORS aberto | `app.py:15` | — |
-| MEDIUM | Validação ausente na atualização de categoria | `report_routes.py:190-209` | Renomeia para string vazia e quebra os relatórios |
-| LOW | Constantes declaradas e ignoradas | `helpers.py:110-116` vs literais nas rotas | A fonte da verdade é a cópia |
-| LOW | Nomenclatura | `p1`…`p5` | — |
 | LOW | 22 `datetime.utcnow()` + 16 `Model.query.get()` | vários | Deprecado desde Python 3.12 / SQLAlchemy 2.0; o seed já imprime warning |
-| LOW | Imports mortos | 5 arquivos | — |
+
+*Relatório completo, 19 findings: `reports/audit-project-3.md`.*
 
 ---
 
@@ -463,7 +440,7 @@ cp .env.example .env          # defina SECRET_KEY
 cd ../ecommerce-api-legacy
 npm install
 npm install-scripts approve sqlite3 && npm rebuild sqlite3
-cp .env.example .env          # defina ADMIN_TOKEN e PAYMENT_GATEWAY_KEY
+cp .env.example .env          # defina ADMIN_TOKEN
 
 # Projeto 3
 cd ../task-manager-api

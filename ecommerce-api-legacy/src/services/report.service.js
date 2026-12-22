@@ -9,7 +9,7 @@ const reportModel = require('../models/report.model');
  * então o resultado é determinístico — o original dependia da ordem em que os
  * callbacks terminavam.
  */
-async function financialReport({ db }) {
+async function financialReport({ db, config }) {
     const rows = await reportModel.financialRows(db);
     const porCurso = new Map();
 
@@ -24,7 +24,7 @@ async function financialReport({ db }) {
         const curso = porCurso.get(row.course_id);
         if (!row.student) continue;
 
-        if (row.status === 'PAID') {
+        if (row.status === config.status.paid) {
             curso.revenue += row.paid || 0;
         }
         curso.students.push({

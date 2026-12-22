@@ -9,7 +9,7 @@ Audit a codebase and refactor it to MVC, in three sequential phases. The phases 
 
 ## Non-negotiables
 
-1. **Read-only until confirmed.** Phases 1 and 2 may create files only under `.refactor-arch/` and `reports/`. Never edit application source before the confirmation gate.
+1. **No application change until confirmed.** Phases 1 and 2 may write only under `.refactor-arch/` and `reports/`, plus the artifacts any boot requires: a virtualenv, `node_modules`, a local database file. Installing dependencies and starting the app is environment setup, not an application change — but you may not edit a source file, a manifest, or a config file until Phase 2 ends and the human confirms.
 2. **Evidence over memory.** Every finding cites `path:line` that you have actually read in this session. Never cite a line you did not open.
 3. **Never invent a finding.** If the signal is not in the code, it is not a finding.
 4. **The contract is the spec.** You may not change request/response shapes of existing endpoints unless the endpoint itself is the vulnerability.
@@ -136,7 +136,13 @@ An endpoint may be removed only when the endpoint itself is the vulnerability �
 
 The catalog and playbook cover the common cases, not every case. When you meet a defect that no entry describes:
 
-- if it has a deterministic signal and appears twice in the project, report it as an unclassified finding with the severity you judge, and say it is not in the catalog;
-- if it is a one-off stylistic preference, leave it out. The report is for defects, not taste.
+- if it has a deterministic signal and you can state its concrete impact, report it as an unclassified finding with the severity you judge, and say it is not in the catalog. A defect that occurs **once** is still a defect — a missing `PRAGMA foreign_keys`, an unqueued transaction, a non-constant-time token check. Do not suppress a real finding because it is not repeated;
+- if it is a one-off stylistic preference, leave it out. The "appears twice" idea is a filter for taste, not for defects: use it to drop preferences, never to drop a correctness or security issue.
 
 Never stretch a catalog entry to fit a finding it was not written for. A wrong label is worse than an honest "unclassified".
+
+## Severity
+
+The catalog groups entries under a severity heading for orientation. That is a default, not a verdict: an entry may be reported one level lower when the code makes it materially less severe (a seed fixture instead of a live credential, a legacy path that self-heals). When you downgrade, say why in the finding. Never upgrade above the catalog's level without stating what makes it worse.
+
+Never downgrade a CRITICAL below HIGH. If you are tempted to, the finding is probably two findings.

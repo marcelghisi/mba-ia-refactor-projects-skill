@@ -2,9 +2,6 @@
 
 const PUBLIC_COLUMNS = 'id, name, email';
 
-async function findById(db, id) {
-    return db.get(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = ?`, [id]);
-}
 
 async function findByEmail(db, email) {
     return db.get(
@@ -42,4 +39,4 @@ async function deleteWithCascade(db, id) {
     });
 }
 
-module.exports = { findById, findByEmail, create, updatePassword, deleteWithCascade };
+module.exports = { findByEmail, create, updatePassword, deleteWithCascade };
