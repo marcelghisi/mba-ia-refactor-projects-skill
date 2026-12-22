@@ -1,5 +1,5 @@
 Clean-room — prova de auto-suficiência da entrega
-Data: 2026-12-21T18:14:36Z
+Data: 2026-12-22T00:38:29Z
 Origem: git clone https://github.com/marcelghisi/mba-ia-refactor-projects-skill.git
 Estado: sem .venv, sem node_modules, sem *.db, sem .env
 Passos: scripts/bootstrap.sh && scripts/verify-all.sh
